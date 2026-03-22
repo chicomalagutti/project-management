@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Tarefas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script src="db.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Spinner de carregamento inicial -->
+    <div id="page-loader" style="display:none; position:fixed; inset:0; background:var(--surface-app); z-index:9999; align-items:center; justify-content:center;">
+        <div class="spinner-md"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-lightning"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">Agência Design</span>
+                        <span class="logo-subtitle">Gestão de Projetos</span>
+                    </div>
+                </div>
+                <button class="icon-button"><i class="ph ph-caret-up-down"></i></button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item" data-view="atualizacoes">
+                    <i class="ph ph-bell"></i>
+                    <span>Atualizações</span>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="nav-item" data-view="painel">
+                    <i class="ph ph-squares-four"></i>
+                    <span>Painel</span>
+                </a>
+                <a href="#" class="nav-item" data-view="calendario">
+                    <i class="ph ph-calendar-blank"></i>
+                    <span>Calendário</span>
+                </a>
+                <a href="#" class="nav-item" data-view="minhas-tarefas">
+                    <i class="ph ph-clock"></i>
+                    <span>Minhas Tarefas</span>
+                </a>
+                <a href="#" class="nav-item active" data-view="projetos">
+                    <i class="ph ph-folder-notch"></i>
+                    <span>Projetos</span>
+                </a>
+                <a href="#" class="nav-item" data-view="equipes">
+                    <i class="ph ph-users"></i>
+                    <span>Equipes</span>
+                </a>
+                <a href="#" class="nav-item" data-view="clientes">
+                    <i class="ph ph-user-circle"></i>
+                    <span>Clientes</span>
+                </a>
+                <a href="#" class="nav-item" data-view="documentos">
+                    <i class="ph ph-file-text"></i>
+                    <span>Documentos</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-section">
+                <h3 class="section-title">FAVORITOS</h3>
+                <nav class="sidebar-nav" id="favorites-list">
+                    <!-- Preenchido dinamicamente pelo script.js -->
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item" data-view="configuracoes">
+                    <i class="ph ph-gear"></i>
+                    <span>Configurações</span>
+                </a>
+                <a href="#" class="nav-item" data-view="suporte">
+                    <i class="ph ph-headphones"></i>
+                    <span>Suporte</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Overlay para fechar sidebar no mobile -->
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <button class="icon-button menu-toggle" id="btn-menu-toggle" aria-label="Menu">
+                    <i class="ph ph-list"></i>
+                </button>
+                <div class="search-container">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" placeholder="Pesquisar...">
+                    <span class="keyboard-shortcut">⌘K</span>
+                </div>
+                <div class="user-profile">
+                    <img src="" alt="Perfil" class="avatar" style="display:none">
+                    <span class="user-name">Carregando...</span>
+                    <i class="ph ph-caret-down"></i>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- View: Lista de Projetos -->
+                <div id="view-projetos">
+                <div class="page-header">
+                    <h1>Projetos</h1>
+                    <div class="header-actions">
+                        <div class="view-toggle">
+                            <button class="toggle-btn"><i class="ph ph-list"></i> Lista</button>
+                            <button class="toggle-btn active"><i class="ph ph-squares-four"></i> Cartão</button>
+                        </div>
+                        <button class="btn-primary btn-novo-projeto">Novo projeto</button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="status-filters">
+                        <button class="filter-tab active" data-filter="todos">
+                            <i class="ph-fill ph-check-square"></i>
+                            Todos <span class="count">0</span>
+                        </button>
+                        <button class="filter-tab" data-filter="fixados">
+                            <i class="ph ph-push-pin"></i>
+                            Fixados <span class="count">0</span>
+                        </button>
+                        <button class="filter-tab" data-filter="em-andamento">
+                            <i class="ph ph-clock"></i>
+                            Em Andamento <span class="count">0</span>
+                        </button>
+                        <button class="filter-tab" data-filter="concluido">
+                            <i class="ph ph-circle-dashed"></i>
+                            Concluídos
+                        </button>
+                        <button class="filter-tab" data-filter="pausado">
+                            <i class="ph ph-pause"></i>
+                            Pausados <span class="count">0</span>
+                        </button>
+                        <button class="filter-tab" data-filter="arquivado">
+                            <i class="ph ph-archive"></i>
+                            Arquivados
+                        </button>
+                    </div>
+                    <div class="filter-actions">
+                        <div class="search-mini">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" placeholder="Buscar projetos">
+                        </div>
+                        <div class="filter-btn-wrapper">
+                            <button class="btn-outline" id="btn-filtrar">
+                                <i class="ph ph-funnel"></i> Filtrar
+                                <span class="filter-badge" id="filter-badge" style="display:none"></span>
+                            </button>
+                            <div class="filter-dropdown" id="filter-dropdown" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Grid (preenchido dinamicamente pelo script.js) -->
+                <div class="projects-grid"></div>
+                </div><!-- /view-projetos -->
+
+                <!-- View: Detalhe do Projeto (preenchido pelo router) -->
+                <div id="view-detalhe" style="display:none;"></div>
+
+                <!-- View: Views genéricas da sidebar (painel, clientes, etc.) -->
+                <div id="view-generico" style="display:none;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Novo Projeto -->
+    <div id="modal-novo-projeto" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 id="modal-title">Novo Projeto</h2>
+                <button class="icon-button" id="modal-close" aria-label="Fechar"><i class="ph ph-x"></i></button>
+            </div>
+            <form id="form-novo-projeto" class="modal-body">
+                <div class="form-row">
+                    <div class="form-group" style="flex:0 0 72px;">
+                        <label for="input-emoji">Emoji</label>
+                        <input type="text" id="input-emoji" placeholder="🚀" maxlength="2">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="input-titulo">Título <span class="required">*</span></label>
+                        <input type="text" id="input-titulo" placeholder="Nome do projeto" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="input-status">Status</label>
+                        <select id="input-status">
+                            <option value="em-andamento">Em Andamento</option>
+                            <option value="pausado">Pausado</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="arquivado">Arquivado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-prioridade">Prioridade</label>
+                        <select id="input-prioridade">
+                            <option value="">Selecionar</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Média">Média</option>
+                            <option value="Baixa">Baixa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="input-categoria">Categoria</label>
+                        <select id="input-categoria">
+                            <option value="">Selecionar</option>
+                            <option value="Site">Site</option>
+                            <option value="App Mobile">App Mobile</option>
+                            <option value="Redes Sociais">Redes Sociais</option>
+                            <option value="Branding">Branding</option>
+                            <option value="Design">Design</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-prazo">Prazo Final</label>
+                        <input type="date" id="input-prazo">
+                    </div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn-outline" id="modal-cancel">Cancelar</button>
+                <button class="btn-primary" type="submit" form="form-novo-projeto">
+                    <i class="ph ph-plus"></i> Criar Projeto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="views/painel.js"></script>
+    <script src="views/atualizacoes.js"></script>
+    <script src="views/calendario.js"></script>
+    <script src="views/minhas-tarefas.js"></script>
+    <script src="views/equipes.js"></script>
+    <script src="views/clientes.js"></script>
+    <script src="views/documentos.js"></script>
+    <script src="views/configuracoes.js"></script>
+    <script src="views/suporte.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

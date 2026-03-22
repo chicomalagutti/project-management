@@ -1,0 +1,10 @@
+{
+  "name": "project-management",
+  "version": "1.0.0",
+  "description": "Gerenciador de projetos para agências — frontend estático com Supabase",
+  "scripts": {
+    "dev": "npx serve public",
+    "deploy": "vercel --prod"
+  },
+  "license": "MIT"
+}
