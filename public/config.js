@@ -13,7 +13,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // Encontre em: https://dashboard.clerk.com → seu app → API Keys
 // ============================================================
 
-const CLERK_PUBLISHABLE_KEY = 'pk_test_SUBSTITUA_AQUI';
+const CLERK_PUBLISHABLE_KEY = 'pk_test_bGFzdGluZy10YXJwb24tODguY2xlcmsuYWNjb3VudHMuZGV2JA';
 
 // Flag: true quando as credenciais reais foram preenchidas
 const SUPABASE_CONFIGURED =
