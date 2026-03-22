@@ -44,14 +44,10 @@ DROP POLICY IF EXISTS "activity: inserir próprio"             ON activity_log;
 -- 4. Remover FK constraints para permitir mudança de tipo
 -- --------------------------------------------------------
 
-ALTER TABLE clients          DROP CONSTRAINT IF EXISTS clients_created_by_fkey;
-ALTER TABLE projects         DROP CONSTRAINT IF EXISTS projects_created_by_fkey;
-ALTER TABLE starred_projects DROP CONSTRAINT IF EXISTS starred_projects_user_id_fkey;
-ALTER TABLE tasks             DROP CONSTRAINT IF EXISTS tasks_assigned_to_fkey;
-ALTER TABLE tasks             DROP CONSTRAINT IF EXISTS tasks_created_by_fkey;
-ALTER TABLE documents        DROP CONSTRAINT IF EXISTS documents_created_by_fkey;
-ALTER TABLE activity_log     DROP CONSTRAINT IF EXISTS activity_log_user_id_fkey;
-ALTER TABLE profiles         DROP CONSTRAINT IF EXISTS profiles_pkey;
+-- profiles_id_fkey aponta para auth.users (criado automaticamente pelo Supabase Auth)
+ALTER TABLE profiles DROP CONSTRAINT IF EXISTS profiles_id_fkey;
+-- DROP CASCADE remove automaticamente todas as FKs de outras tabelas → profiles
+ALTER TABLE profiles DROP CONSTRAINT IF EXISTS profiles_pkey CASCADE;
 
 -- --------------------------------------------------------
 -- 5. Alterar tipos de colunas: uuid → text
